@@ -3,5 +3,16 @@
   "scenario_id": "e4dcae9a-84e2-4a4c-b3c0-4e2f311f5691",
   "skill_id": "785ce6f3-ca6b-458c-8c63-90d55b084915",
   "sort_order": 19,
-  "tools": {}
+  "tools": {
+    "claude_code": true,
+    "cline": true,
+    "codebuddy": true,
+    "codex": true,
+    "cursor": true,
+    "gemini_cli": true,
+    "kiro": true,
+    "opencode": true,
+    "trae_cn": true,
+    "workbuddy": true
+  }
 }
