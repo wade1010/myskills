@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "ba89bed2-5d17-414b-9e2b-56ea0f419b9b",
+  "path": "hithink-fundcompany-selector",
+  "path_key": "hithink-fundcompany-selector",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

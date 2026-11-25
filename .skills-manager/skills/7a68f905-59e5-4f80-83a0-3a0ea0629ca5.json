@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "7a68f905-59e5-4f80-83a0-3a0ea0629ca5",
+  "path": "diagnosing-bugs",
+  "path_key": "diagnosing-bugs",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

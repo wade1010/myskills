@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "01056fb1-002b-4db6-85c8-1aea9c059b76",
+  "path": "hithink-futures-selector",
+  "path_key": "hithink-futures-selector",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

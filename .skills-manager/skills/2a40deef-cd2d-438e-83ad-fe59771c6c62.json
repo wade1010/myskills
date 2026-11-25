@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "2a40deef-cd2d-438e-83ad-fe59771c6c62",
+  "path": "hithink-event-query",
+  "path_key": "hithink-event-query",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

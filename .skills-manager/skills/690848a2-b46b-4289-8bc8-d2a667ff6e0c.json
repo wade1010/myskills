@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "690848a2-b46b-4289-8bc8-d2a667ff6e0c",
+  "path": "hithink-etf-selector",
+  "path_key": "hithink-etf-selector",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

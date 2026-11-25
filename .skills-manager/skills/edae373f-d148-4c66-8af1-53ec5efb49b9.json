@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "edae373f-d148-4c66-8af1-53ec5efb49b9",
+  "path": "hithink-macro-query",
+  "path_key": "hithink-macro-query",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

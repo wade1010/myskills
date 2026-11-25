@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "3c8e70cb-906f-498d-91bd-c71a1f9e047d",
+  "path": "grilling",
+  "path_key": "grilling",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "d90426c5-58ae-46cc-b844-4d2e2756888b",
+  "path": "to-tickets",
+  "path_key": "to-tickets",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

@@ -21,7 +21,8 @@ agent_created: true
 
 ### 2. 迁移：`backend/internal/database/db.go` **两处都要写**
 - `baselineMigrationsMySQL` 数组里加 `CREATE TABLE IF NOT EXISTS ...`（新库开箱即用，内联 `KEY idx_...` 写法有先例 `realtime_minute_log`）。
-- 数组尾部 `getVersionedMigrations` 里加下一个版本号 `{version: vN, name: "...", sql: ...}`（存量库补建，`IF NOT EXISTS` 幂等）。**当前最大是 62，下一个用 63。**
+- 数组尾部 `getVersionedMigrations` 里加下一个版本号 `{version: vN, name: "...", sql: ...}`（存量库补建，`IF NOT EXISTS` 幂等）。**当前最大是 83（`token_api_quotas`，2026-10-27），下一个用 84。**
+- ⚠️ 实测（2026-10-27 复核）：`baselineMigrationsMySQL` 从 `admins` 起、到 `token_api_quotas` 止（数组闭合在 `db.go:656`）。中间新增的 `settings` / `interface_metas` / `token_policies` / `trial_token_ips` / `deny_list` **都只写在 special 里**（没进 baseline）。`runVersionedMigrations` 在新库也会从 v2 一路跑到最新，所以 special 那份才是必需的；baseline 那份只是新库快照口径，`CREATE TABLE IF NOT EXISTS` 幂等、无副作用 —— 新表要不要补进 baseline，照最近一次的做法（v83 双写）走即可。
 - baseline/versioned 里都别用 `CREATE INDEX IF NOT EXISTS`（MySQL 不支持，baseline 会被特判剥离，versioned 会 ReplaceAll）。
 
 ### 3. API + 路由
@@ -41,8 +42,9 @@ agent_created: true
 "$GO" build ./... ; "$GO" vet ./internal/<pkg>/ ; "$GO" test ./internal/database/ -run 'Xxx' -v
 cd frontend && ./node_modules/.bin/vue-tsc --noEmit --skipLibCheck
 ```
-- ⚠️ `vue-tsc` 有 **4 个既有错误**（cluster-nodes 2 / plans 1 / users 1），只要没新增就是干净的。
-- **端到端探针**：临时写 `backend/cmd/<x>probe/main.go`，`config.InitConfigFromPath(os.Args[1])` + `database.InitDB(&cfg.Database)` → 跑一遍 CRUD。`config.toml` 指向 dev 库 **tsproxy_test**（探针里 assert `cfg.Database.DBName == "tsproxy_test"` 防误伤生产）。跑完 **`rm -rf backend/cmd/<x>probe`**，别留脏文件（`git status --short` 复核）。
+- ⚠️ `vue-tsc` 有 **3 个既有错误**（cluster-nodes TS2739 / file-download-l2 TS2345 / plans TS2353，2026-10-28 实测），只要没新增就是干净的。
+- **端到端探针**：临时写 `backend/cmd/<x>probe/main.go`，`config.InitConfigFromPath(os.Args[1])` + `database.InitDB(&cfg.Database)` → 跑一遍 CRUD。用 **`config.dev.toml`**（dev 库 **tsproxy_test** + Redis db1）；⚠️ `config.toml` 指向**生产**库 `tsproxy` + Redis db0，绝不能拿探针去跑（探针里 assert `cfg.Database.DBName == "tsproxy_test"` 是最后一道闸）。跑完 **`rm -rf backend/cmd/<x>probe`**，别留脏文件（`git status --short` 复核；若探针碰过 Redis，只在 db1 留自己那几个 key，靠 TTL 回收）。
+- ⚠️ 一次性探针（`backend/cmd/xxxprobe`）跑 DB 层时，`database.InitDB` **不初始化 Redis 客户端**（真实进程是在 `main.go:345` 单独 `redisclient.InitClient(&cfg.Redis)` 起来的）。探针若不调它，`redisclient.Enabled()` 恒为 false，所有「Redis 版 vs 内存降级版」双分支实现只会跑到内存那一支，看起来通过、实际生产路径零覆盖。探针里必须显式 `redisclient.InitClient(&cfg.Redis)`，并回显一行 `BRANCH: redis|memory` 作为覆盖面证据；同时探针开头 assert `cfg.Database.DBName == "tsproxy_test"`（精确等值，别用 `HasSuffix("_test")`），跑 `config.dev.toml` 而**不是** `config.toml`（后者指向生产库）。
 
 ## ⏰ 时间与时区（2026-09-23 起已统一东八区，别再按 UTC 处理）
 唯一权威见 **`backend/internal/tz`（Go）+ `deploy/mysql/my.cnf` 的 `default-time-zone='+08:00'` + `frontend/src/utils/datetime.ts`**。完整诊断/迁移见 skill `ts-proxy-timezone-unify`。

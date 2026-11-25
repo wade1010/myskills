@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "168f67df-fade-4d11-a571-aade47a28908",
+  "path": "news-search",
+  "path_key": "news-search",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

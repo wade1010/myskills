@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "b2752002-270a-4835-a3cb-5f0bd550c284",
+  "path": "hithink-cb-selector",
+  "path_key": "hithink-cb-selector",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

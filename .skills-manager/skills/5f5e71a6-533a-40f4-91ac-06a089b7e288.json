@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "5f5e71a6-533a-40f4-91ac-06a089b7e288",
+  "path": "hithink-sector-selector",
+  "path_key": "hithink-sector-selector",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

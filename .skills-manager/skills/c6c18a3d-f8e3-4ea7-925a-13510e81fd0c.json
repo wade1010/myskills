@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "c6c18a3d-f8e3-4ea7-925a-13510e81fd0c",
+  "path": "retro",
+  "path_key": "retro",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "dc5b9c77-e930-4502-8acc-c00caf51d5fe",
+  "path": "hithink-market-query",
+  "path_key": "hithink-market-query",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

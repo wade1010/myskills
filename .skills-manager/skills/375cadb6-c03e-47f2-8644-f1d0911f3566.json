@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "375cadb6-c03e-47f2-8644-f1d0911f3566",
+  "path": "improve-codebase-architecture",
+  "path_key": "improve-codebase-architecture",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

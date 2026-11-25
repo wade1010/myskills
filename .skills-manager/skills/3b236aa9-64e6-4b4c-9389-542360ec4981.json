@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "3b236aa9-64e6-4b4c-9389-542360ec4981",
+  "path": "ts-data-add-pandastock-api-2",
+  "path_key": "ts-data-add-pandastock-api-2",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

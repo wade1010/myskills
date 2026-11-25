@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "c6a59463-7af0-4751-aa31-6139fd22dd48",
+  "path": "模拟炒股",
+  "path_key": "模拟炒股",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "663a252d-9cf1-4312-9fa3-084ae40f3e57",
+  "path": "hithink-zhishu-query",
+  "path_key": "hithink-zhishu-query",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

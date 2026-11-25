@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "ffcb94bb-d278-4af9-9180-d8cc898af6e3",
+  "path": "hithink-fundmanager-selector",
+  "path_key": "hithink-fundmanager-selector",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}

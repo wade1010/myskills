@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "5d5be5d0-98bc-477c-a237-e8f88f161cc8",
+  "path": "hithink-astock-selector",
+  "path_key": "hithink-astock-selector",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
