@@ -2,6 +2,23 @@
 
 新到舊。版號規則與兩個住址（本檔與 `SKILL.md` frontmatter 的 `metadata.version`）見專案的 skill 同步規範。
 
+**Version**: 1.11.0 — 跟共用庫的 1.9.12 到 1.10.2 合併：兩邊在 1.9.11 之後各自改過，這一條以共用庫的 1.10.2 為基準重新取號，原本在本地取了 1.10.0（跟共用庫那一版撞號）。
+
+SKILL.md 與 `scripts/` 的註解把「機械驗證」「機械掃描」「機械性」改寫成實際的做法：data-contract 文件的區段結構驗證、腳本自動掃描、照固定規則比對而不需要語意判斷。程式邏輯沒有改，只改註解與 docstring。舊條目裡的同類措辭一併改寫。
+
+**Version**: 1.10.2（2026-11-21）— 事件流標定檢核（`--check-event-flow-labeling`）的輸出與 docstring 不再標示「非阻擋」，改寫明有缺口時 exit 1；SKILL.md 事件流標定段補結束碼。結束碼不變。
+
+**Version**: 1.10.1（2026-11-21）— `check_api_surface` 讀 frontmatter 的 `has_functional_requirements` 宣告（與 `check_domain_coverage` 一致）：宣告 false 且無 FR 時 exit 0，輸出明示未執行比對、不印通過。未宣告無 FR、宣告 false 但有 FR 標題行、宣告非布林或重複，仍為 exit 1。
+
+**Version**: 1.10.0（2026-11-21）— 檢核腳本的輸出如實、SPEC 識別與 doc 端一致、docs 解析根改讀 `CLAUDE_PROJECT_DIR`：
+- 檢核輸出：「找不到章節」與「缺標定」分開回報；FR 切段只用一套抽取規則；切出 0 段時不通過；NFR 的左邊界與 map 的 `domain` 欄另有檢查。部分檢查的結束碼由 0 變 1。
+- SPEC 識別：`SPEC_ID_RE` 與 doc skill 的 SPEC id_pattern 同值，接受具名 id，尾端加邊界，長數字 id 不再被截斷。舊結構（§7 沒有 SPEC 子標題）的訊息與 doc 端對齊。
+- 歸屬：層級 SPEC 依 `layer_names` 正向宣告。帶 `--domain-map` 但取不到 spec 識別時，結束碼 1，不再走相容比對。
+- 路徑解析：domain-map 定位鏈、系統層與 layer 模式的 docs/ 解析根，改為 `CLAUDE_PROJECT_DIR`；未設、空字串或指向不存在的目錄時用 cwd。明示 `--domain-map` 不受影響。SKILL.md 補一句：無本框架 ticket 系統時，依 doc skill 的外接資料夾規格讀取。
+- 這版的行為變更發生在 2026-11-20，當時沒有升版號；發版推送發佈庫時補升為 1.10.0。同時拿掉 SKILL.md 中指向 doc skill 檔案的路徑，以及一則測試註解裡的專案票號，以通過可攜性閘門。
+
+**Version**: 1.9.12（2026-11-19）— 測試輔助：`tests/conftest.py` 新增逐測試還原 cwd 與環境變數的 fixture（載入框架 lib 的 `process_state_restore`）。腳本與 skill 指令內容不變。
+
 **Version**: 1.9.11 — 維度 4 步驟 1 的「CLAUDE.md『教學模組對應表』」寫明是使用本 skill 的專案自己維護的章節、本 skill 不附這張表，沒有這個章節時照降級條款跳過
 
 **Version**: 1.9.10 — 本地變更（內部清理，判定結果、exit code、stdout 不變）：`scripts/check_domain_coverage.py` 刪除單文字版 `check_domain_coverage`（與多份 map 聯集版同語意的第二份實作，主流程只用後者，原呼叫端只剩測試）；單份 map 傳單元素清單給 `check_domain_coverage_union`，測試改驗證主流程實際走的路徑。每份 map 的歸屬解析由兩次（合併歸屬、未覆蓋 FR 落點提示）收斂為一次，「整份無歸屬而預設計給」的判定（含系統層例外）收斂為單一屬性，覆蓋判定與尾行說明共用。唯一可觀察差異：相容模式的 stderr 訊息改述其現行可達條件（取得 spec 識別時，於各 map 皆無 SPEC 歸屬且非系統層的 map 皆無 FR 編號時到達，含系統層不存在或無 FR 的情形），取不到 spec 識別的 WARNING 訊息不變；`extract_spec_id` 的 docstring 改述 None 的實際去向。tests 新增 3 案例、移除 1 案例（原單文字版的相容模式案例，改寫為預設計給與系統層相容兩案），本專案七份 SPEC 修改前後 exit code、stdout、stderr 逐字不變
@@ -37,4 +54,4 @@
 **Version**: 1.6.1
 **Last Updated**: 2026-08-08
 **Source**: Phase 3b context 耗盡案例 → 需求完善度品質閘門
-**Changes**: v1.6.1 - 審查修正兩處：(1) 生命週期段對 tdd skill 的引用改為條件式選讀——原寫法是跨 skill 硬路徑、單獨安裝 spec 的專案是死鏈、且抵觸本檔「/spec 不呼叫 /tdd、兩者完全解耦」的定位宣告；段內原則已自足、引用降為「同專案若也安裝 tdd 時的延伸閱讀」。(2) 「維度 4 skipped」示例塊的語言標從閉合 fence 移回開啟 fence（v1.6.0 誤打在閉合線上）。v1.6.0 - /spec init 輸出節新增 feature-spec 生命週期（scaffold 文件）：消費者是 Phase 2 測試設計、Phase 3 綠燈後權威轉移到測試與程式碼、文件標記 `status: archived (superseded by tests)`；引用 domain spec 用指涉不整段複寫、只有本 ticket 的增量決策是固有資訊。動機：feature-spec 原無生命週期定義、實作完成後長得像權威規格、實際從 Phase 3 起每個實作決策都讓它漂移——依《人月神話》多文件必漂移論點與文件分級原則（tdd skill `references/document-coherence.md`）明示降級、消滅同步期待。v1.5.0 - 定位與分工節新增「適用範圍限制（防誤用聲明）」：`subdomain: data-contract` 文件（A/B 兩區結構）不適用 `/spec validate`，機械驗證改由 `doc validate` 承接 落地前人工檢查）；維度 4 補降級條款：CLAUDE.md 無「教學模組對應表」時跳過並標註「維度 4 skipped：無教學模組對應表」，不視為失敗，動機：/spec validate 對 SPEC-002 誤報結構失敗 + flutter_balance 專案無教學模組對應表）。v1.4.0 - Layer 1 新增 domain-map 覆蓋檢核（`scripts/check_domain_coverage.py` + `tests/test_check_domain_coverage.py`，11 測試綠）：驗證 domain map 覆蓋 spec 全部 FR，FR token 支援逗號續列/範圍展開，落地 ANA domain 規劃整合；動機 domain map 曾漏 FR-25/26）。v1.3.0 - Layer 1 新增 API surface 完整性檢查（Full only），`scripts/check_api_surface.py` 機械掃描 FR 段落 API 行為訊號與 endpoint 路徑定義的對應性，動機：SPEC-014 FR-04 analytics endpoint 路徑缺口）。v1.2.0 - 新增維度 4 教學一致性（Full 模式），比對 spec 設計決策與教學對應模組（防護教學×實作偏移）。v1.1.0 - 三人組共識簡化：刪除核心抽象/反向提問策略、原維度 4-7 降級為提示、精簡迭代機制、init 條件簡化為 2 個
+**Changes**: v1.6.1 - 審查修正兩處：(1) 生命週期段對 tdd skill 的引用改為條件式選讀——原寫法是跨 skill 硬路徑、單獨安裝 spec 的專案是死鏈、且抵觸本檔「/spec 不呼叫 /tdd、兩者完全解耦」的定位宣告；段內原則已自足、引用降為「同專案若也安裝 tdd 時的延伸閱讀」。(2) 「維度 4 skipped」示例塊的語言標從閉合 fence 移回開啟 fence（v1.6.0 誤打在閉合線上）。v1.6.0 - /spec init 輸出節新增 feature-spec 生命週期（scaffold 文件）：消費者是 Phase 2 測試設計、Phase 3 綠燈後權威轉移到測試與程式碼、文件標記 `status: archived (superseded by tests)`；引用 domain spec 用指涉不整段複寫、只有本 ticket 的增量決策是固有資訊。動機：feature-spec 原無生命週期定義、實作完成後長得像權威規格、實際從 Phase 3 起每個實作決策都讓它漂移——依《人月神話》多文件必漂移論點與文件分級原則（tdd skill `references/document-coherence.md`）明示降級、消滅同步期待。v1.5.0 - 定位與分工節新增「適用範圍限制（防誤用聲明）」：`subdomain: data-contract` 文件（A/B 兩區結構）不適用 `/spec validate`，區段結構驗證改由 `doc validate` 承接 落地前人工檢查）；維度 4 補降級條款：CLAUDE.md 無「教學模組對應表」時跳過並標註「維度 4 skipped：無教學模組對應表」，不視為失敗，動機：/spec validate 對 SPEC-002 誤報結構失敗 + flutter_balance 專案無教學模組對應表）。v1.4.0 - Layer 1 新增 domain-map 覆蓋檢核（`scripts/check_domain_coverage.py` + `tests/test_check_domain_coverage.py`，11 測試綠）：驗證 domain map 覆蓋 spec 全部 FR，FR token 支援逗號續列/範圍展開，落地 ANA domain 規劃整合；動機 domain map 曾漏 FR-25/26）。v1.3.0 - Layer 1 新增 API surface 完整性檢查（Full only），`scripts/check_api_surface.py` 自動掃描 FR 段落 API 行為訊號與 endpoint 路徑定義的對應性，動機：SPEC-014 FR-04 analytics endpoint 路徑缺口）。v1.2.0 - 新增維度 4 教學一致性（Full 模式），比對 spec 設計決策與教學對應模組（防護教學×實作偏移）。v1.1.0 - 三人組共識簡化：刪除核心抽象/反向提問策略、原維度 4-7 降級為提示、精簡迭代機制、init 條件簡化為 2 個
