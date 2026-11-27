@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "c13cb86a-d41a-4d13-a1ee-fa924939350e",
+  "path": "open-code-review-delegate",
+  "path_key": "open-code-review-delegate",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "import",
+    "ref": null,
+    "subpath": null,
+    "branch": null
+  }
+}
