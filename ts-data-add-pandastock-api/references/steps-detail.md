@@ -99,7 +99,7 @@ _CHANNELS = {
 `fill_ps_doc_urls.py`：解析 html `__apis_data__`，按「去前缀」生成 `ps_接口→函数` 映射，撞名用 `OVERRIDES` 修正，通过 `PUT /api/meta/detail` 写 `doc_url`（API 内部会 invalidate_meta_cache，前端无需重启）。
 
 - **必须同时带 `title`（联合主键）和 `supported_modes`**（当前全为 `http,sdk`），否则会新建空标题行或清空调用模式缓存。
-- 目标 URL：`file:///D:/workspace/ts_data/docs/pandastock_local.html#/api/<function>`（用 `DOC_FILE.as_uri()` 生成）。
+- 目标 URL：`file:///D:/workspace/ts_data/frontend/public/pandastock_local.html#/api/<function>`（用 `DOC_FILE.as_uri()` 生成）。⚠️ 脚本当前 `DOC_FILE` 硬编码 `docs/pandastock_local.html`，该文件已不存在，实跑前先改脚本路径。
 - 前端 `src/utils/doc-url.ts` 已在 `interface/index.vue` 的 `handleOpenDoc`（更多→接口说明）和 `config/interface-detail.vue` 的「接口链接」列接入；新增接口无需再改前端。
 
 ## 步骤 9：重新生成（API）
@@ -115,7 +115,7 @@ curl -s --noproxy '*' -X POST http://127.0.0.1:9001/api/sync/generate-routes   #
 
 - `fill-missing` 会补 `sys_interface_meta`（is_custom=1），其 doc_url 从旧 URL 解析 doc_id；pandastock 的 file:// 链接不受影响（已单独写）。
 - `generate-routes` 读 unified tree 生成前端路由；菜单锚点改动后不跑会导致新接口进不了菜单。
-- `interface_params.py` 由 `generate-configs` 生成；`pstock.ts` 手写路由需按新接口补 path。
+- `interface_params.py` 由 `generate-configs` 生成；`tushare.ts` 由 `generate-routes` 生成后**必须检查**里面是否出现新 `ps_*` 接口（生成文件不要手改，下次 regen 会覆盖）；`pstock.ts` 现只保留管理页，不再补接口 path。
 
 ## 步骤 5 补充：板块/指数实时行情（dict-of-code/dict）接入模板
 
@@ -156,53 +156,21 @@ elif table in ("ts_ps_concept_real_sub", "ts_ps_industry_real_sub"):
 ```
 3. **重启 9001 后才真正推送**；重启前用 `GET /api/pstock/subscriber/status` 看 channels 是否含新表（不含=未加载）。可用独立进程构造 payload 直调 `_msg_to_rows` + `_CHANNELS[t]["insert"]` 先验证解析与落库链路（测试数据记得清理）。
 
-## 步骤 9 补充：前端手写菜单 pstock.ts（后端接好≠前端可见）
+## 步骤 9 补充：前端查询路由由 generate-routes 生成（后端接好≠前端可见）
 
-后端 `sys_interface_menus` + `api_infos.json` + `generate-routes` 全做完，新接口仍**不会出现在前端菜单**——因为 PandaStock 菜单是手写路由 `frontend/src/router/modules/pstock.ts`，`gen_routes.py`（步骤 10）只生成 `tushare.ts`。这一步最容易漏。
+后端 `sys_interface_menus` + `api_infos.json` 接好后，接口仍不会出现在前端——必须跑 `POST /api/sync/generate-routes`。`backend/app/services/gen_routes.py:2,36` 会把 `sys_interface_menus` 的自定义目录/接口合并进 `frontend/src/router/modules/tushare.ts`（`/2/c29/c100/c<分组id>/ps_xxx`）。`pstock.ts` 只保留配置 / 订阅 / 拉取配置 / 数据比对四个管理页（`pstock.ts:66-67`），不要再手改它加接口路由。
 
-**层级结构**：其他数据(`/other-data`) > PandaStock(`/other-data/pandastock`) > 三级分组 > 接口菜单项。现有三级分组：个股数据(`stock`)、Level2和大单(`l2`)、订阅数据(`sub`)。
-
-**操作（按文档 `__apis_data__` 的 group name）**：
-1. 检查该 group name 是否已有对应三级分组：
-   ```bash
-   grep -n 'title: "<文档分组名>"' frontend/src/router/modules/pstock.ts
-   ```
-   **有就复用其 path 前缀，没有才新建分组节点**：
-   ```ts
-   {
-     // 板块数据（对应 pandastock_local.html 的「板块数据」分组）
-     path: "/other-data/pandastock/sector",
-     name: "PstockGroupSector",
-     component: Layout,
-     redirect: "/other-data/pandastock/sector/ps_concept_real",  // 指向组内首个接口
-     meta: { title: "板块数据", pathId: "other-data-pandastock-sector" },
-     children: [ /* 下面 2 的接口菜单项 */ ]
-   }
-   ```
-   插在 PandaStock 的 `children: [...]` 数组末尾（最后一个 `},` 与 `]` 之间）。
-2. 每个接口加一个菜单项（`title` 用文档的中文接口名，`interface` 用 `ps_` 接口名）：
-   ```ts
-   {
-     path: "/other-data/pandastock/sector/ps_concept_real",
-     name: "PstockSectorConceptReal",
-     component: () => import("@/views/product/pandastock/interface.vue"),
-     meta: {
-       title: "获取概念板块实时行情",
-       pathId: "od-ps-pstock-sector-concept-real",
-       interface: "ps_concept_real"
-     }
-   }
-   ```
-   - **所有接口共用 `interface.vue`**：它从 `route.meta.interface` 读接口名，`/api/pstock/interfaces` 取标题/参数/mode，内置「查询」(读表) + 「立即拉取」(get/dated；`v-if="!isSubscriber"` 自动隐藏订阅版拉取按钮) + 订阅状态/启停/看门狗间隔配置。**不要为每个接口新建页面**。
-   - 无参接口（`params: []`）进页面即自动 `doQuery()` 读表；有必填参数则等用户填。
-3. 校验 name / pathId 全仓唯一：
+**操作**：
+1. 先确认库表节点齐备（分组 id 以当前 `sys_interface_menus` / 生成后的 `tushare.ts` 为准，不要写死历史 58/59/60/61；常规接口 `level=4`、分组子层 `level=5`、`anchor_position` 落库整数 after=2），走 API 写菜单会自动 `invalidate_menu_cache()`，直插 CH 则要老板重启后端。
+2. 跑 `POST /api/sync/generate-routes`，再 `grep -n 'interface: "ps_xxx"' frontend/src/router/modules/tushare.ts` 确认新接口已生成；tushare.ts 是生成文件，不要手改，下次 regen 会覆盖。
+3. 所有接口共用 `@/views/tushare/interface/index.vue`：从 `route.meta.interface` 读接口名（`index.vue:1351`），标题/参数从 `/api/pstock/interfaces`、输出列从 `/api/interfaces/<name>/outputs` 读取，无需逐接口写页面。**没有 `isSubscriber` 隐藏逻辑**；订阅类接口点「更新数据」会被后端 400 拒绝（`pstock.py:51-52`），由常驻订阅服务落库。
+4. 校验唯一性与类型：
    ```bash
    cd frontend
-   grep -o 'name: "[^"]*"' src/router/modules/pstock.ts | sort | uniq -d   # 应为空
-   grep -o 'pathId: "[^"]*"' src/router/modules/pstock.ts | sort | uniq -d  # 应为空
+   grep -o 'name: "[^"]*"' src/router/modules/tushare.ts | sort | uniq -d   # 应为空
    ./node_modules/.bin/vue-tsc --noEmit --skipLibCheck                       # 不 build
    ```
-4. **浏览器实测**：其他数据 > PandaStock > 新分组 > 接口，进页面自动读表；get 版点「立即拉取」→ 落库 → 表格刷新；订阅版只查表 + 订阅状态（拉取按钮不显示）。
+5. **浏览器实测**：数据接口 > PandaStock > 新分组 > 接口，进页面自动读表；非订阅接口点「更新数据」→ 落库 → 表格刷新；订阅接口只查表 + 订阅状态，不要点拉取（400）。
 
 ## 步骤 10：同步输出参数 outputs（改了表结构就必须做）
 

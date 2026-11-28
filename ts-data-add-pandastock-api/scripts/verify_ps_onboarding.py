@@ -31,7 +31,8 @@ CH_HTTP = "http://192.168.1.88:8123/"
 CH_PARAMS = "user=default&password=wade1010&database=ts_data"
 
 TSCODE_RE = re.compile(r"^\d{6}\.(SZ|SH|BJ)$")
-DOC_PREFIX = "file:///D:/workspace/ts_data/docs/pandastock_local.html#/api/"
+DOC_PREFIX = "file:///D:/workspace/ts_data/frontend/public/pandastock_local.html#/api/"
+OLD_DOC_PREFIX = "file:///D:/workspace/ts_data/docs/pandastock_local.html#/api/"
 
 
 def ch_rows(sql):
@@ -161,7 +162,7 @@ def check_one(name, meta, infos, fail, skipped, no_insert_time=None):
         problems.append("sys_interface_meta 无记录")
     else:
         r = meta_rows[0]
-        if not str(r.get("doc_url", "")).startswith(DOC_PREFIX):
+        if not str(r.get("doc_url", "")).startswith((DOC_PREFIX, OLD_DOC_PREFIX)):
             problems.append(f"doc_url 未指向 pandastock 锚点: {r.get('doc_url')!r}")
 
     # 2b. 接口主键必须与表 ORDER BY 逐列一致（meta.order_by 与 api_infos.unique_keys 都要对齐）

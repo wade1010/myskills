@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill_id": "d4f7f53e-9901-473f-a9bd-5619b1059883",
+  "path": "reverse-skill-router",
+  "path_key": "reverse-skill-router",
+  "enabled": true,
+  "tags": [],
+  "source": {
+    "type": "git",
+    "ref": "https://github.com/zhaoxuya520/reverse-skill.git",
+    "subpath": "skills",
+    "branch": null
+  }
+}

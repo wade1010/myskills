@@ -90,17 +90,17 @@ print(pstock_service.query("ps_新接口", page=1, page_size=5))
 
 **板块接口验收要点**：get 版 `fetch_and_store` 后查表（17 列无冗余 date、排序键含 trade_time、ts_code 全 `.SH`、trade_date 非 1970）；连续两次 fetch（间隔≥1s）出现多个 trade_time = 多轮快照未被覆盖；订阅版独立进程构造 payload 验 `_msg_to_rows` 解析（trade_date 取消息内 date）。
 
-## 2026-11-18 漏步记录：前端 pstock.ts 手写菜单
+## 2026-11-24+ 前端菜单链路变更：接口路由由 generate-routes 生成
 
 | 坑 | 现象 | 正解 |
 |---|---|---|
-| 以为 `generate-routes` 会生成前端菜单 | 后端 meta/菜单/api_infos 齐全、`/api/meta` 能看到接口，但前端「其他数据>PandaStock」菜单里**根本没有**这个接口，无法查询/拉取 | PandaStock 菜单是**手写** `frontend/src/router/modules/pstock.ts`；`gen_routes.py` 只写 `tushare.ts`。必须手动加三级分组 + 接口菜单项 |
-| 文档父级分组在前端不存在却直接加接口 | 接口菜单挂错地方或找不到父级 | 先按文档 `__apis_data__` 的 group name 检查前端 PandaStock 下有无对应三级分组（个股数据/L2和大单/订阅数据板块数据…）：**有就复用、没有才新建分组节点** |
-| 为每个接口另写前端页面 | 重复代码、查询/拉取/订阅状态各写一遍 | 所有接口共用 `views/product/pandastock/interface.vue`，只加路由项 + `meta.interface`，页面自动从 `/api/pstock/interfaces` 取标题/参数/mode |
-| 路由 name / pathId 撞名 | 菜单渲染异常、路由冲突 | 加完跑 `grep -o 'name: "[^"]*"' src/router/modules/pstock.ts \| sort \| uniq -d` 两组应为空 |
+| 还按旧流程手写 `pstock.ts` 接口菜单 | 写完下次 `generate-routes` 就被覆盖；或手工路由根本不生效 | `pstock.ts` 现只保留配置 / 订阅 / 拉取配置 / 数据比对四个管理页（`pstock.ts:66-67`）；`ps_*` 接口路由由 `gen_routes.py` 从 `sys_interface_menus` 合并进 `tushare.ts`，必须跑 `POST /api/sync/generate-routes` |
+| 以为「后端有接口 = 前端菜单可见」 | `/api/meta` 能看到接口但「数据接口 > PandaStock」里没有 | 库表节点齐备 + `generate-routes` 生成 + 浏览器 Ctrl+F5（路由模块改动 vite 不热更新）；生成后 `grep 'interface: "ps_xxx"' frontend/src/router/modules/tushare.ts` 验证 |
+| 为每个接口另写前端页面 | 重复代码、查询/拉取/订阅状态各写一遍 | 所有接口共用 `@/views/tushare/interface/index.vue`，按 `route.meta.interface` 动态渲染（`index.vue:1351`）；标题/参数从 `/api/pstock/interfaces`、输出列从 `/api/interfaces/<name>/outputs` 读取。不要新建页面 |
+| 给订阅接口点「更新数据」 | 后端直接 400 | 没有 `isSubscriber` 隐藏逻辑；订阅类由常驻订阅服务落库，前端只查表 + 订阅状态 |
 | 前端改动后 build | 违反老板约束（不擅自 build） | 只跑 `vue-tsc --noEmit --skipLibCheck`；本项目基线 53 条既有错误，只要本次文件 0 新增即可 |
 
-**验收闭环（后端 + 前端两层）**：后端 `verify_ps_onboarding.py` 单接口 OK + `POST /api/pstock/<接口>/query`（返回 data/columns/total）+ `POST /api/pstock/<接口>/fetch`（get 版，返回 rows/table）；前端路由加好后浏览器实测「其他数据>PandaStock>新分组>接口」进页面自动读表。两层都过才算接入完成——**只做后端不算完**。
+**验收闭环（后端 + 前端两层）**：后端 `verify_ps_onboarding.py` 单接口 OK + `POST /api/pstock/<接口>/fetch`（get 版，返回 rows/table）落库成功；前端生成路由后 `tushare.ts` 含新 `ps_*` 接口，浏览器实测「数据接口 > PandaStock > 新分组 > 接口」自动读表，非订阅接口点「更新数据」落库，订阅接口点拉取会 400。两层都过才算接入完成——**只做后端不算完**。
 
 ## 2026-11-18 漏配记录：outputs（输出参数）与建表 DDL 的 insert_time
 

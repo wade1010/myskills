@@ -2,7 +2,7 @@
 
 ## 命名规则
 
-文档 `docs/pandastock_local.html` 的 `<script type="application/json" id="__apis_data__">` 是权威源，分组顺序、函数名、参数、返回字段都从这里取。
+文档 `frontend/public/pandastock_local.html` 的 `<script type="application/json" id="__apis_data__">` 是权威源，分组顺序、函数名、参数、返回字段都从这里取。
 
 - 文档函数 `get_ch_xxx` / `subscribe_ch_xxx` → 接口名 `ps_xxx`（去掉前缀）。
 - 物理表 = `ts_` + 接口名 = `ts_ps_xxx`。
@@ -60,7 +60,7 @@
 
 ## 文档链接映射
 
-`doc_url` = `file:///D:/workspace/ts_data/docs/pandastock_local.html#/api/<文档函数名>`。常规映射由 `fill_ps_doc_urls.py` 自动从文档函数去前缀生成；例外写到 `OVERRIDES`：
+`doc_url` 目标是 `file:///D:/workspace/ts_data/frontend/public/pandastock_local.html#/api/<文档函数名>`（前端 `resolveDocUrl()` 会转成同源链接）。⚠️ `fill_ps_doc_urls.py` 当前 `DOC_FILE` 仍硬编码 `docs/pandastock_local.html`（文件已不存在），实跑前先改为 `frontend/public/...`。常规映射由脚本自动从文档函数去前缀生成；例外写到 `OVERRIDES`：
 
 ```python
 OVERRIDES = {
